@@ -177,6 +177,7 @@ function HabitPanel({ refreshTimeline }) {
 
   async function toggleToday(id) {
     await api.post(`/habits/${id}/toggle-today`);
+    load();
     refreshTimeline();
   }
 
@@ -204,15 +205,21 @@ function HabitPanel({ refreshTimeline }) {
       </form>
 
       <div className="list">
-        {habits.map((habit) => (
-          <div className="item" key={habit.id}>
-            <span>{habit.name}</span>
-            <button onClick={() => toggleToday(habit.id)}>Toggle today</button>
-            <button className="icon-btn danger" onClick={() => deleteHabit(habit.id)}>
-              <Trash2 />
-            </button>
-          </div>
-        ))}
+        {habits.map((habit) => {
+          const completedToday = habit.HabitLogs?.some((log) => log.completed);
+
+          return (
+            <div className="item" key={habit.id}>
+              <span>{habit.name}</span>
+              {!completedToday && (
+                <button onClick={() => toggleToday(habit.id)}>Toggle today</button>
+              )}
+              <button className="icon-btn danger" onClick={() => deleteHabit(habit.id)}>
+                <Trash2 />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -230,7 +237,7 @@ function Timeline({ refreshKey }) {
       dates.push(d.toISOString().slice(0, 10));
     }
 
-    return dates;
+    return dates.reverse();
   }
 
   async function load() {
