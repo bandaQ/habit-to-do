@@ -11,8 +11,17 @@ function todayDateOnly() {
 }
 
 router.get("/", async (req, res) => {
+  const date = todayDateOnly();
+
   const habits = await Habit.findAll({
     where: { userId: req.user.id },
+    include: [
+      {
+        model: HabitLog,
+        where: { date },
+        required: false
+      }
+    ],
     order: [["createdAt", "DESC"]]
   });
 
@@ -47,6 +56,28 @@ router.put("/:id", async (req, res) => {
 
   await habit.update(req.body);
   res.json(habit);
+});
+
+router.put("/:id/logs/:date", async (req, res) => {
+  const habit = await Habit.findOne({
+    where: { id: req.params.id, userId: req.user.id }
+  });
+
+  if (!habit) {
+    return res.status(404).json({ message: "Habit not found" });
+  }
+
+  const [log] = await HabitLog.findOrCreate({
+    where: { habitId: habit.id, date: req.params.date },
+    defaults: {
+      habitId: habit.id,
+      date: req.params.date,
+      completed: false
+    }
+  });
+
+  await log.update({ note: req.body.note || null });
+  res.json(log);
 });
 
 router.delete("/:id", async (req, res) => {

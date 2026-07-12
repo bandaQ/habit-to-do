@@ -10,7 +10,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -64,6 +65,15 @@ input {
   border-radius: 12px;
 }
 
+textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid #d6dce8;
+  border-radius: 12px;
+  resize: vertical;
+}
+
 button {
   border: 0;
   background: #1f5eff;
@@ -84,6 +94,11 @@ button:hover {
   padding-left: 0;
 }
 
+.secondary-btn {
+  background: #e2e8f0;
+  color: #152033;
+}
+
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -99,7 +114,6 @@ button:hover {
 
 .wide {
   margin-top: 24px;
-  overflow-x: auto;
 }
 
 .row {
@@ -111,6 +125,9 @@ button:hover {
   display: grid;
   gap: 10px;
   margin-top: 18px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .item {
@@ -148,6 +165,12 @@ button:hover {
   color: #b42318;
 }
 
+.timeline-scroll {
+  max-height: 252px;
+  overflow: auto;
+  padding-bottom: 4px;
+}
+
 .timeline {
   display: grid;
   grid-template-columns: 160px repeat(30, 34px);
@@ -173,10 +196,30 @@ button:hover {
   border-radius: 999px;
   background: #e2e8f0;
   margin: 0 auto;
+  padding: 0;
+  border: 2px solid transparent;
 }
 
 .dot.active {
   background: #1f5eff;
+}
+
+.dot.has-note {
+  border-color: #f59e0b;
+}
+
+.note-editor {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.note-editor h3 {
+  margin: 0;
+}
+
+.actions {
+  justify-content: flex-start;
 }
 
 @media (max-width: 800px) {

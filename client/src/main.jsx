@@ -227,6 +227,7 @@ function HabitPanel({ refreshTimeline }) {
 
 function Timeline({ refreshKey }) {
   const [data, setData] = useState(null);
+  const [selectedLog, setSelectedLog] = useState(null);
 
   function dateRange(from, to) {
     const dates = [];
@@ -245,6 +246,17 @@ function Timeline({ refreshKey }) {
     setData(res.data);
   }
 
+  async function saveNote(e) {
+    e.preventDefault();
+
+    await api.put(`/habits/${selectedLog.habit.id}/logs/${selectedLog.date}`, {
+      note: selectedLog.note
+    });
+
+    setSelectedLog(null);
+    load();
+  }
+
   useEffect(() => {
     load();
   }, [refreshKey]);
@@ -258,33 +270,69 @@ function Timeline({ refreshKey }) {
       <h2>Habit timeline</h2>
       <p className="muted">Last 30 days</p>
 
-      <div className="timeline">
-        <div className="timeline-header"></div>
-        {dates.map((date) => (
-          <div className="date-label" key={date}>
-            {date.slice(5)}
-          </div>
-        ))}
+      <div className="timeline-scroll">
+        <div className="timeline">
+          <div className="timeline-header"></div>
+          {dates.map((date) => (
+            <div className="date-label" key={date}>
+              {date.slice(5)}
+            </div>
+          ))}
 
-        {data.habits.map((habit) => (
-          <React.Fragment key={habit.id}>
-            <div className="habit-name">{habit.name}</div>
-            {dates.map((date) => {
-              const log = habit.HabitLogs?.find(
-                (item) => item.date === date && item.completed
-              );
+          {data.habits.map((habit) => (
+            <React.Fragment key={habit.id}>
+              <div className="habit-name">{habit.name}</div>
+              {dates.map((date) => {
+                const log = habit.HabitLogs?.find((item) => item.date === date);
 
-              return (
-                <div
-                  key={`${habit.id}-${date}`}
-                  title={`${habit.name} - ${date}`}
-                  className={`dot ${log ? "active" : ""}`}
-                />
-              );
-            })}
-          </React.Fragment>
-        ))}
+                return (
+                  <button
+                    key={`${habit.id}-${date}`}
+                    title={`${habit.name} - ${date}`}
+                    className={`dot ${log?.completed ? "active" : ""} ${log?.note ? "has-note" : ""}`}
+                    onClick={() =>
+                      setSelectedLog({
+                        habit,
+                        date,
+                        note: log?.note || ""
+                      })
+                    }
+                  />
+                );
+              })}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
+
+      {selectedLog && (
+        <div className="note-editor">
+          <div>
+            <h3>{selectedLog.habit.name}</h3>
+            <p className="muted">{selectedLog.date}</p>
+          </div>
+
+          <form onSubmit={saveNote}>
+            <textarea
+              placeholder="What did you do for this habit today?"
+              value={selectedLog.note}
+              onChange={(e) =>
+                setSelectedLog({ ...selectedLog, note: e.target.value })
+              }
+            />
+            <div className="row actions">
+              <button type="submit">Save note</button>
+              <button
+                className="secondary-btn"
+                type="button"
+                onClick={() => setSelectedLog(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
